@@ -69,20 +69,40 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-// Parse inline formatting (bold, etc.)
+// Parse inline formatting (bold, links)
 function parseInline(text: string): React.ReactNode {
   const parts: React.ReactNode[] = []
   let remaining = text
   let key = 0
 
   while (remaining.length > 0) {
-    // Check for bold **text**
+    // Check for bold **text** and links [text](url) — whichever comes first
     const boldMatch = remaining.match(/\*\*([^*]+)\*\*/)
+    const linkMatch = remaining.match(/\[([^\]]+)\]\(([^)\s]+)\)/)
+    if (linkMatch && linkMatch.index !== undefined && (!boldMatch || boldMatch.index === undefined || linkMatch.index < boldMatch.index)) {
+      if (linkMatch.index > 0) {
+        parts.push(<span key={key++}>{remaining.slice(0, linkMatch.index)}</span>)
+      }
+      const [, label, href] = linkMatch
+      const external = /^https?:\/\//.test(href)
+      parts.push(
+        <a
+          key={key++}
+          href={href}
+          className="text-primary hover:underline"
+          {...(external ? { target: '_blank', rel: 'noopener' } : {})}
+        >
+          {parseInline(label)}
+        </a>
+      )
+      remaining = remaining.slice(linkMatch.index + linkMatch[0].length)
+      continue
+    }
     if (boldMatch && boldMatch.index !== undefined) {
       if (boldMatch.index > 0) {
         parts.push(<span key={key++}>{remaining.slice(0, boldMatch.index)}</span>)
       }
-      parts.push(<strong key={key++} className="font-semibold text-foreground">{boldMatch[1]}</strong>)
+      parts.push(<strong key={key++} className="font-semibold text-foreground">{parseInline(boldMatch[1])}</strong>)
       remaining = remaining.slice(boldMatch.index + boldMatch[0].length)
       continue
     }
