@@ -3,7 +3,7 @@ import Link from "next/link"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import { TickerLogo } from "@/components/ticker-logo"
 import { EtfLiveStats } from "@/components/etf-live-stats"
-import { ETF_DIRECTORY, getEtfInfo, getRelatedEtfs, resolveEtfInfo } from "@/lib/etf-directory"
+import { ETF_DIRECTORY, getRelatedEtfs, resolveEtfInfo } from "@/lib/etf-directory"
 import { getEtfQuote, type EtfQuote } from "@/lib/etf-quote"
 import { getDividendSafety } from "@/lib/dividend-safety"
 
@@ -29,19 +29,13 @@ export async function generateMetadata({
   const description = info.summary
   const url = `${BASE_URL}/etf/${encodeURIComponent(info.symbol)}`
 
-  // 이 라우트는 임의의 티커를 다 받는다(dynamicParams). 디렉터리에 없는 종목은
-  // 설명이 비어 있어 숫자만 있는 얇은 페이지가 되므로 색인에서 뺀다.
-  // 색인시키면 무한한 자동 생성 페이지가 되어 scaled content로 평가된다.
-  const isCurated = Boolean(getEtfInfo(decoded))
-
   return {
     title,
     description,
     alternates: { canonical: url },
     openGraph: { title, description, url, type: "website" },
-    // 디렉터리 종목은 실시간 지표를 서버 렌더해 고유 데이터가 있으므로 색인 허용.
-    // (compare/glossary 개별 페이지는 아직 얇아서 noindex 유지)
-    robots: isCurated ? undefined : { index: false, follow: true },
+    // 틀이 같고 고유한 글이 적은 자동 생성 페이지라 전부 색인에서 뺀다(2026-12, 3개월 클릭 1회).
+    robots: { index: false, follow: true },
   }
 }
 

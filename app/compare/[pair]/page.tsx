@@ -15,13 +15,6 @@ export function generateStaticParams() {
   return COMPARE_PAIRS.map(([a, b]) => ({ pair: pairSlug(a, b) }))
 }
 
-/** COMPARE_PAIRS에 있는 조합인지(순서 무관). 색인 여부를 가른다. */
-function isCuratedPair(x: string, y: string): boolean {
-  return COMPARE_PAIRS.some(
-    ([a, b]) => (a === x && b === y) || (a === y && b === x),
-  )
-}
-
 export async function generateMetadata({
   params,
 }: {
@@ -42,10 +35,8 @@ export async function generateMetadata({
     description,
     alternates: { canonical: url },
     openGraph: { title, description, url, type: "website" },
-    // 실지급 배당 이력(성장률·삭감)을 쌍마다 서버 렌더하므로 고유 데이터가 있다 → 색인 허용.
-    // 단 이 라우트도 임의 조합을 다 받으므로(dynamicParams), 큐레이션한 쌍만 색인한다.
-    // 아니면 종목 수의 제곱만큼 자동 생성 페이지가 생겨 scaled content가 된다.
-    robots: isCuratedPair(parsed[0], parsed[1]) ? undefined : { index: false, follow: true },
+    // 틀이 같은 자동 생성 페이지라 전부 색인에서 뺀다(2026-12, 3개월 클릭 0회).
+    robots: { index: false, follow: true },
   }
 }
 
