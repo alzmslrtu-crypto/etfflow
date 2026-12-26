@@ -38,8 +38,8 @@ export default function TaxToolPage() {
                   <p>
                     광고나 종목 정보에 표시되는 배당률은 대부분 <strong className="text-foreground">세전(세금을 떼기 전)</strong> 기준입니다.
                     하지만 실제로 통장에 들어오는 금액은 세금을 뗀 <strong className="text-foreground">세후 실수령액</strong>입니다.
-                    특히 배당수익률이 높은 커버드콜·고배당 ETF일수록 떼이는 세금의 절대액이 커지기 때문에,
-                    현금흐름을 계획할 때는 반드시 세후 기준으로 봐야 합니다.
+                    분배율이 높아도 세금이 붙는 몫은 상품마다 다르므로,
+                    현금흐름을 계획할 때는 과세표준액과 세후 금액을 함께 봐야 합니다.
                   </p>
                   <p>
                     이 계산기는 연간 배당금과 상장 구분(국내/미국)을 입력하면 세금을 적용한 세후 실수령액을 즉시 보여주고,
@@ -54,8 +54,12 @@ export default function TaxToolPage() {
                 <>
                   <ul className="space-y-2 list-disc list-inside">
                     <li>
-                      <strong className="text-foreground">국내 상장 ETF</strong>(TIGER·KODEX·SOL 등): 배당소득세{" "}
-                      <strong className="text-foreground">15.4%</strong> (배당소득세 14% + 지방소득세 1.4%)
+                      <strong className="text-foreground">국내 상장 ETF</strong>(TIGER·KODEX·SOL 등): 과세표준액의{" "}
+                      <strong className="text-foreground">15.4%</strong> (배당소득세 14% + 지방소득세 1.4%).
+                      국내 주식 커버드콜 ETF라면 분배금을 받을 때마다 &ldquo;주당 과세표준액 × 주식 수&rdquo;를 구해 더한 값을 연간 배당금 칸에 넣고, 배당소득세 칸만 보세요.{" "}
+                      <Link href="/blog/covered-call-etf-distribution-tax" className="text-primary hover:underline">
+                        커버드콜 분배금 세금 계산 보기
+                      </Link>
                     </li>
                     <li>
                       <strong className="text-foreground">미국 상장 ETF</strong>(SCHD·JEPI·VOO 등): 미국 현지 원천징수{" "}
@@ -67,7 +71,7 @@ export default function TaxToolPage() {
                     </li>
                   </ul>
                   <p className="mt-3">
-                    세후 실수령액 = 세전 배당금 × (1 − 세율) 로 계산합니다. 예를 들어 국내 상장 ETF에서 세전 배당금이
+                    세후 실수령액 = 세전 배당금 × (1 − 세율) 로 계산합니다. 예를 들어 분배금 전액이 과세되는 국내 상장 ETF에서 세전 배당금이
                     연 100만원이면, 세후 실수령액은 100만원 × (1 − 0.154) = <strong className="text-foreground">84만 6천원</strong>입니다.
                   </p>
                 </>

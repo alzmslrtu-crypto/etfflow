@@ -366,6 +366,10 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             const body = renderMarkdown(post.content, headings)
             return (
               <>
+                {/* 답을 먼저 보여 줄 글만: 목차 위 첫 문단 */}
+                {post.answer && (
+                  <p className="text-muted-foreground leading-relaxed mb-8">{parseInline(post.answer)}</p>
+                )}
                 {headings.length >= 3 && (
                   <nav className="mb-8 rounded-2xl bg-secondary/30 p-5">
                     <div className="text-sm font-bold text-foreground mb-3">목차</div>
